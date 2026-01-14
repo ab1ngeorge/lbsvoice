@@ -8,9 +8,11 @@ import { ChatMessage } from './ChatMessage';
 import { SuggestedQuestions } from './SuggestedQuestions';
 import { QuickCategories } from './QuickCategories';
 import { LocationPanel } from './LocationPanel';
+import { LanguageSelector, type LanguageMode } from './LanguageSelector';
 import { toast } from '@/hooks/use-toast';
 import { CAMPUS_LOCATIONS } from '@/hooks/useGeolocation';
 import { findBestAnswer } from '@/data/knowledgeBase';
+import { detectLanguage, getTTSLanguageCode, getSpeechRecognitionLang, type DetectedLanguage } from '@/utils/languageDetection';
 
 // Web Speech API Type Declarations
 interface SpeechRecognitionResult {
@@ -71,6 +73,7 @@ interface Message {
     content: string;
     timestamp: Date;
     mapsUrl?: string;
+    detectedLanguage?: DetectedLanguage;
 }
 
 
@@ -302,6 +305,8 @@ export function VoiceAssistant() {
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [showLocationPanel, setShowLocationPanel] = useState(false);
     const [audioEnabled, setAudioEnabled] = useState(true);
+    const [selectedLanguage, setSelectedLanguage] = useState<LanguageMode>('auto');
+    const [lastDetectedLanguage, setLastDetectedLanguage] = useState<DetectedLanguage>('en-IN');
 
     const scrollRef = useRef<HTMLDivElement>(null);
     const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -322,7 +327,8 @@ export function VoiceAssistant() {
             const recognition = new SpeechRecognition();
             recognition.continuous = false;
             recognition.interimResults = false;
-            recognition.lang = 'en-IN'; // Support for Indian English
+            // Set language based on user selection
+            recognition.lang = getSpeechRecognitionLang(selectedLanguage);
 
             recognition.onresult = (event: SpeechRecognitionEvent) => {
                 const transcript = event.results[0][0].transcript;
@@ -336,6 +342,12 @@ export function VoiceAssistant() {
                     toast({
                         title: "Microphone Access Denied",
                         description: "Please enable microphone access in your browser settings.",
+                        variant: "destructive"
+                    });
+                } else if (event.error === 'language-not-supported') {
+                    toast({
+                        title: "Language Not Supported",
+                        description: "Malayalam voice recognition may not be supported in your browser. Try typing instead.",
                         variant: "destructive"
                     });
                 }
@@ -353,7 +365,7 @@ export function VoiceAssistant() {
                 recognitionRef.current.abort();
             }
         };
-    }, []);
+    }, [selectedLanguage]);
 
     const toggleListening = useCallback(() => {
         if (!recognitionRef.current) {
@@ -378,7 +390,7 @@ export function VoiceAssistant() {
         }
     }, [isListening]);
 
-    const speak = useCallback(async (text: string) => {
+    const speak = useCallback(async (text: string, detectedLang: DetectedLanguage = 'en-IN') => {
         if (!audioEnabled) return;
 
         // Cancel any ongoing speech
@@ -386,6 +398,10 @@ export function VoiceAssistant() {
         setIsSpeaking(true);
 
         const SARVAM_API_KEY = import.meta.env.VITE_SARVAM_API_KEY;
+        // Get appropriate TTS language code based on detected language
+        const ttsLanguage = getTTSLanguageCode(detectedLang);
+        // Choose speaker based on language (Sarvam has different speakers for different languages)
+        const speaker = ttsLanguage === 'ml-IN' ? 'meera' : 'arya';
 
         // Try Sarvam AI TTS first
         if (SARVAM_API_KEY) {
@@ -399,8 +415,8 @@ export function VoiceAssistant() {
                     },
                     body: JSON.stringify({
                         inputs: [cleanText],
-                        target_language_code: 'en-IN',
-                        speaker: 'arya',
+                        target_language_code: ttsLanguage,
+                        speaker: speaker,
                         pitch: 0,
                         pace: 1.0,
                         loudness: 1.5,
@@ -412,7 +428,7 @@ export function VoiceAssistant() {
 
                 if (response.ok) {
                     const data = await response.json();
-                    console.log('Sarvam TTS response:', data);
+                    console.log('Sarvam TTS response:', data, 'Language:', ttsLanguage);
                     const audioBase64 = data.audios?.[0];
 
                     if (audioBase64) {
@@ -421,7 +437,7 @@ export function VoiceAssistant() {
                         audio.onerror = () => {
                             setIsSpeaking(false);
                             // Fallback to browser TTS
-                            speakWithBrowser(text);
+                            speakWithBrowser(text, detectedLang);
                         };
                         await audio.play();
                         return;
@@ -436,17 +452,18 @@ export function VoiceAssistant() {
         }
 
         // Fallback to browser TTS
-        speakWithBrowser(text);
+        speakWithBrowser(text, detectedLang);
     }, [audioEnabled]);
 
-    const speakWithBrowser = useCallback((text: string) => {
+    const speakWithBrowser = useCallback((text: string, detectedLang: DetectedLanguage = 'en-IN') => {
         if (!window.speechSynthesis) {
             setIsSpeaking(false);
             return;
         }
 
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'en-IN';
+        // Set browser TTS language based on detected language
+        utterance.lang = detectedLang === 'ml-IN' ? 'ml-IN' : 'en-IN';
         utterance.rate = 0.9;
         utterance.pitch = 1;
 
@@ -461,12 +478,19 @@ export function VoiceAssistant() {
     const handleUserMessage = useCallback(async (content: string) => {
         if (!content.trim()) return;
 
+        // Detect language of user input
+        const languageResult = detectLanguage(content);
+        const detectedLang = languageResult.language;
+        setLastDetectedLanguage(detectedLang);
+        console.log('Detected language:', detectedLang, 'Confidence:', languageResult.confidence);
+
         // Add user message
         const userMessage: Message = {
             id: Date.now().toString(),
             role: 'user',
             content: content.trim(),
-            timestamp: new Date()
+            timestamp: new Date(),
+            detectedLanguage: detectedLang
         };
 
         setMessages(prev => [...prev, userMessage]);
@@ -484,13 +508,14 @@ export function VoiceAssistant() {
                 role: 'assistant',
                 content: answer,
                 timestamp: new Date(),
-                mapsUrl
+                mapsUrl,
+                detectedLanguage: detectedLang
             };
 
             setMessages(prev => [...prev, assistantMessage]);
 
-            // Speak the response
-            speak(answer.replace(/[•\-\*#]/g, '').replace(/\n+/g, '. '));
+            // Speak the response in the detected language
+            speak(answer.replace(/[•\-\*#]/g, '').replace(/\n+/g, '. '), detectedLang);
 
         } catch (error) {
             console.error('Error processing message:', error);
@@ -566,6 +591,21 @@ export function VoiceAssistant() {
                         onSelect={handleUserMessage}
                         disabled={isProcessing || isListening}
                     />
+
+                    {/* Language selector with detected language indicator */}
+                    <div className="flex items-center justify-between">
+                        <LanguageSelector
+                            selectedLanguage={selectedLanguage}
+                            onLanguageChange={setSelectedLanguage}
+                            disabled={isProcessing || isListening}
+                        />
+                        {lastDetectedLanguage && (
+                            <span className="text-xs text-muted-foreground">
+                                {lastDetectedLanguage === 'ml-IN' ? '🇮🇳 Malayalam' :
+                                    lastDetectedLanguage === 'ml-Latn' ? '🔤 Manglish' : '🇬🇧 English'}
+                            </span>
+                        )}
+                    </div>
 
                     {/* Unified input bar */}
                     <div className="flex items-center gap-2 bg-muted/50 rounded-full p-1.5 border">
