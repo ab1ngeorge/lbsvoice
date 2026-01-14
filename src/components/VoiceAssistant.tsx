@@ -11,7 +11,7 @@ import { LocationPanel } from './LocationPanel';
 import { LanguageSelector, type LanguageMode } from './LanguageSelector';
 import { toast } from '@/hooks/use-toast';
 import { CAMPUS_LOCATIONS } from '@/hooks/useGeolocation';
-import { findBestAnswer } from '@/data/knowledgeBase';
+import { findBestAnswer, type ResponseLanguage } from '@/data/knowledgeBase';
 import { detectLanguage, getTTSLanguageCode, getSpeechRecognitionLang, type DetectedLanguage } from '@/utils/languageDetection';
 
 // Web Speech API Type Declarations
@@ -190,11 +190,11 @@ const KNOWLEDGE_BASE: Record<string, { answer: string; mapsUrl?: string }> = {
     }
 };
 
-function findAnswer(query: string): { answer: string; mapsUrl?: string } {
+function findAnswer(query: string, language: ResponseLanguage = 'ml-Latn'): { answer: string; mapsUrl?: string } {
     const lowerQuery = query.toLowerCase();
 
-    // First try the comprehensive knowledge base
-    const kbResult = findBestAnswer(query);
+    // First try the comprehensive knowledge base with language support
+    const kbResult = findBestAnswer(query, language);
     if (kbResult.answer) {
         return kbResult;
     }
@@ -285,10 +285,16 @@ function findAnswer(query: string): { answer: string; mapsUrl?: string } {
         }
     }
 
-    // Friendly default response in Manglish
-    return {
-        answer: "Ayyo, athu njan manasilaayilla! 😅\n\nPakshe ivide ulla info okke njan ariyum:\n\n🎓 Courses - B.Tech, M.Tech, MCA\n📝 Admission process\n💰 Fees structure\n🏠 Hostel & facilities\n🍕 Canteen info\n💼 Placements\n📞 Contact details\n📍 College location\n👤 Principal, Dean, HOD info\n🎉 Student clubs\n\nButtons use cheyth chodhikku! 👇"
-    };
+    // Friendly default response based on language
+    if (language === 'en-IN') {
+        return {
+            answer: "I'm not sure I understood that! 😅\n\nBut I can help you with:\n\n🎓 Courses - B.Tech, M.Tech, MCA\n📝 Admission process\n💰 Fees structure\n🏠 Hostel & facilities\n🍕 Canteen info\n💼 Placements\n📞 Contact details\n📍 College location\n👤 Principal, Dean, HOD info\n🎉 Student clubs\n\nJust ask me anything! 👇"
+        };
+    } else {
+        return {
+            answer: "Ayyo, athu njan manasilaayilla! 😅\n\nPakshe ivide ulla info okke njan ariyum:\n\n🎓 Courses - B.Tech, M.Tech, MCA\n📝 Admission process\n💰 Fees structure\n🏠 Hostel & facilities\n🍕 Canteen info\n💼 Placements\n📞 Contact details\n📍 College location\n👤 Principal, Dean, HOD info\n🎉 Student clubs\n\nButtons use cheyth chodhikku! 👇"
+        };
+    }
 }
 
 export function VoiceAssistant() {
@@ -497,8 +503,8 @@ export function VoiceAssistant() {
         setIsProcessing(true);
 
         try {
-            // Get response from local knowledge base
-            const { answer, mapsUrl } = findAnswer(content);
+            // Get response from local knowledge base with language support
+            const { answer, mapsUrl } = findAnswer(content, detectedLang as ResponseLanguage);
 
             // Simulate a small delay for better UX
             await new Promise(resolve => setTimeout(resolve, 500));

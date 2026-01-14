@@ -5,7 +5,14 @@ export interface FAQEntry {
     id: number;
     tags: string[];
     answer_facts: Record<string, string>;
+    // Multilingual human-friendly responses
+    english?: string;
+    malayalam?: string;
+    manglish?: string;
 }
+
+// Detected language type
+export type ResponseLanguage = 'ml-IN' | 'ml-Latn' | 'en-IN';
 
 // Common Manglish synonyms for better matching
 export const MANGLISH_SYNONYMS: Record<string, string[]> = {
@@ -443,8 +450,65 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
     }
 ];
 
+// Generate human-like response based on facts and language
+function generateHumanResponse(
+    facts: Record<string, string>,
+    language: ResponseLanguage,
+    customResponses?: { english?: string; malayalam?: string; manglish?: string }
+): string {
+    // If custom response exists for this language, use it
+    if (language === 'ml-IN' && customResponses?.malayalam) {
+        return customResponses.malayalam;
+    }
+    if (language === 'ml-Latn' && customResponses?.manglish) {
+        return customResponses.manglish;
+    }
+    if (language === 'en-IN' && customResponses?.english) {
+        return customResponses.english;
+    }
+
+    // If Manglish response exists in facts, use it for Manglish
+    if (language === 'ml-Latn' && facts["Manglish"]) {
+        return facts["Manglish"];
+    }
+
+    // Generate response from facts based on language
+    const factEntries = Object.entries(facts).filter(([key]) =>
+        !["Malayalam", "Manglish", "English"].includes(key)
+    );
+
+    if (language === 'en-IN') {
+        // English - formal and clear
+        return factEntries.map(([key, val]) => `**${key}**: ${val}`).join('\n');
+    } else if (language === 'ml-Latn') {
+        // Manglish - friendly and casual
+        return facts["Manglish"] || factEntries.map(([key, val]) => `${key}: ${val}`).join('. ');
+    } else {
+        // Malayalam - use Manglish as fallback since most responses are in Manglish
+        return facts["Manglish"] || facts["Malayalam"] || factEntries.map(([key, val]) => `${key}: ${val}`).join('. ');
+    }
+}
+
+
+
+// Human-like follow-up based on language
+function getFollowUp(language: ResponseLanguage): string {
+    switch (language) {
+        case 'ml-IN':
+            return '\n\nമറ്റെന്തെങ്കിലും അറിയണോ? ചോദിക്കൂ! 😊';
+        case 'ml-Latn':
+            return '\n\nVere enthenkillum ariyano? Chodhikku! 😊';
+        case 'en-IN':
+        default:
+            return '\n\nWould you like to know anything else? Feel free to ask! 😊';
+    }
+}
+
 // Smart answer generator - human-like with counter questions and helpful responses
-export function findBestAnswer(query: string): { answer: string; mapsUrl?: string; isCounterQuestion?: boolean } {
+export function findBestAnswer(
+    query: string,
+    language: ResponseLanguage = 'ml-Latn'
+): { answer: string; mapsUrl?: string; isCounterQuestion?: boolean } {
     const lowerQuery = query.toLowerCase();
     const originalQuery = query;
 
@@ -501,10 +565,18 @@ export function findBestAnswer(query: string): { answer: string; mapsUrl?: strin
         !lowerQuery.includes('bus') && !lowerQuery.includes('hostel') &&
         !lowerQuery.includes('sc') && !lowerQuery.includes('st') && !lowerQuery.includes('oec') &&
         !lowerQuery.includes('merit') && !lowerQuery.includes('management')) {
-        return {
-            answer: "Fee structure ariyaan aagrahikunnu! 💰\n\n**2025-26 Academic Year:**\n\n**B.Tech Fees:**\n• Merit Seat: ₹56,870/year\n• SC/ST/OEC: ₹1,000 only! 🎉\n• Management: ₹88,370/year\n\n**Other Fees:**\n• Hostel: ₹9,250/year\n• Miscellaneous: ₹9,800\n• Bus: ₹3,420 - ₹11,910 (route based)\n\n**Ethayanu ninakku veendathu?**\n• SC/ST fee details?\n• Hostel fee breakdown?\n• Bus route fees?\n• Scholarship options?\n\nSpecific aayittu chodhikku, detailed info tharaam! 😊"
-        };
+
+        if (language === 'en-IN') {
+            return {
+                answer: "Here's the fee structure for 2025-26 Academic Year! 💰\n\n**B.Tech Fees:**\n• Merit Seat: ₹56,870/year\n• SC/ST/OEC: ₹1,000 only! 🎉\n• Management: ₹88,370/year\n\n**Other Fees:**\n• Hostel: ₹9,250/year\n• Miscellaneous: ₹9,800\n• Bus: ₹3,420 - ₹11,910 (route based)\n\n**What would you like to know more about?**\n• SC/ST fee details?\n• Hostel fee breakdown?\n• Bus route fees?\n• Scholarship options?\n\nFeel free to ask for more details! 😊"
+            };
+        } else {
+            return {
+                answer: "Fee structure ariyaan aagrahikunnu! 💰\n\n**2025-26 Academic Year:**\n\n**B.Tech Fees:**\n• Merit Seat: ₹56,870/year\n• SC/ST/OEC: ₹1,000 only! 🎉\n• Management: ₹88,370/year\n\n**Other Fees:**\n• Hostel: ₹9,250/year\n• Miscellaneous: ₹9,800\n• Bus: ₹3,420 - ₹11,910 (route based)\n\n**Ethayanu ninakku veendathu?**\n• SC/ST fee details?\n• Hostel fee breakdown?\n• Bus route fees?\n• Scholarship options?\n\nSpecific aayittu chodhikku, detailed info tharaam! 😊"
+            };
+        }
     }
+
 
     // BUS - Ask which route
     if ((expandedTerms.includes('bus') || lowerQuery.includes('bus') || lowerQuery.includes('transport')) &&
@@ -529,13 +601,21 @@ export function findBestAnswer(query: string): { answer: string; mapsUrl?: strin
 
     // Principal
     if (expandedTerms.includes('principal') || lowerQuery.includes('principal') || originalQuery.includes('പ്രിൻസിപ്പൽ')) {
-        return { answer: "Principal **Dr. Mohammad Shekoor T** aanu! 👔\n\n📞 Phone: 04994-250290\n📧 Email: principal@lbscek.ac.in\n🎓 Mechanical Engineering, PhD NIT Surathkal\n📍 Office: Admin Block, 1st Floor\n\nVery approachable sir aanu, students-nu helpful! 😊\n\nDeans-ne kurichu ariyano? Or admission-nu kaanam venamenkil process parayaam!" };
+        if (language === 'en-IN') {
+            return { answer: "The Principal is **Dr. Mohammad Shekoor T**! 👔\n\n📞 Phone: 04994-250290\n📧 Email: principal@lbscek.ac.in\n🎓 Mechanical Engineering, PhD from NIT Surathkal\n📍 Office: Admin Block, 1st Floor\n\nHe is very approachable and helpful to students! 😊\n\nWould you like to know about the Deans? Or the admission process?" };
+        } else {
+            return { answer: "Principal **Dr. Mohammad Shekoor T** aanu! 👔\n\n📞 Phone: 04994-250290\n📧 Email: principal@lbscek.ac.in\n🎓 Mechanical Engineering, PhD NIT Surathkal\n📍 Office: Admin Block, 1st Floor\n\nVery approachable sir aanu, students-nu helpful! 😊\n\nDeans-ne kurichu ariyano? Or admission-nu kaanam venamenkil process parayaam!" };
+        }
     }
 
     // CSE HOD specific
     if ((expandedTerms.includes('cse') || lowerQuery.includes('cse') || lowerQuery.includes('computer')) &&
         (expandedTerms.includes('hod') || lowerQuery.includes('hod') || lowerQuery.includes('head'))) {
-        return { answer: "CSE HOD **Dr. Manoj Kumar G** aanu! 💻\n\n📞 Phone: 8547458075\n📧 Email: manojkumar@lbscek.ac.in\n🏛️ Office: CSE Department\n\nFriendly sir aanu! Department queries, project guidance - direct-aayi approach cheyyam!\n\nCSE placement details ariyano? Or faculty list venamenkil chodhikku! 🎓" };
+        if (language === 'en-IN') {
+            return { answer: "The CSE HOD is **Dr. Manoj Kumar G**! 💻\n\n📞 Phone: 8547458075\n📧 Email: manojkumar@lbscek.ac.in\n🏛️ Office: CSE Department\n\nHe is very friendly! You can approach him directly for department queries and project guidance.\n\nWould you like to know about CSE placements or the faculty list? 🎓" };
+        } else {
+            return { answer: "CSE HOD **Dr. Manoj Kumar G** aanu! 💻\n\n📞 Phone: 8547458075\n📧 Email: manojkumar@lbscek.ac.in\n🏛️ Office: CSE Department\n\nFriendly sir aanu! Department queries, project guidance - direct-aayi approach cheyyam!\n\nCSE placement details ariyano? Or faculty list venamenkil chodhikku! 🎓" };
+        }
     }
 
     // ECE HOD
@@ -600,14 +680,15 @@ export function findBestAnswer(query: string): { answer: string; mapsUrl?: strin
     }
 
     if (bestMatch && bestScore > 0) {
-        let response = bestMatch.answer_facts["Manglish"] ||
-            Object.entries(bestMatch.answer_facts)
-                .filter(([key]) => !["Malayalam", "Manglish"].includes(key))
-                .map(([key, val]) => `${key}: ${val}`)
-                .join(". ");
+        // Generate response based on language
+        let response = generateHumanResponse(
+            bestMatch.answer_facts,
+            language,
+            { english: bestMatch.english, malayalam: bestMatch.malayalam, manglish: bestMatch.manglish }
+        );
 
-        // Add helpful follow-up based on topic
-        const helpfulFollowups: Record<number, string> = {
+        // Add helpful follow-up based on topic and language
+        const helpfulFollowupsManglish: Record<number, string> = {
             1: "\n\nSpecific course-ne kurichu koodi ariyano? Syllabus, placements, faculty - chodhikku!",
             7: "\n\nPlacement training, company list ariyano? Njan help cheyyaam!",
             83: "\n\nScholarship options ariyano? Or hostel fee details?",
@@ -616,17 +697,39 @@ export function findBestAnswer(query: string): { answer: string; mapsUrl?: strin
             6: "\n\nMess menu, visiting hours ariyano? Chodhikku!",
         };
 
-        if (helpfulFollowups[bestMatch.id]) {
-            response += helpfulFollowups[bestMatch.id];
+        const helpfulFollowupsEnglish: Record<number, string> = {
+            1: "\n\nWould you like to know more about a specific course? I can help with syllabus, placements, or faculty details!",
+            7: "\n\nWant to know about placement training or company list? I'm here to help!",
+            83: "\n\nWould you like to know about scholarship options or hostel fee details?",
+            67: "\n\nInterested in joining a specific club? Ask me about it!",
+            3: "\n\nNeed information about library membership or digital resources?",
+            6: "\n\nWant to know about mess menu or visiting hours?",
+        };
+
+        const followups = language === 'en-IN' ? helpfulFollowupsEnglish : helpfulFollowupsManglish;
+
+        if (followups[bestMatch.id]) {
+            response += followups[bestMatch.id];
         } else {
-            response += "\n\nVere enthenkillum ariyano? Njan ivide und sahaayikkan! 😊";
+            response += getFollowUp(language);
         }
 
         return { answer: response };
     }
 
-    // Default helpful response
-    return {
-        answer: "Ayyo, athu njan manasilaayilla! 😅\n\nPakshe njan ivide und sahaayikkan! Ee topics-il oru doubt enkilum chodhikku:\n\n🎓 **Courses** - B.Tech, M.Tech, MCA\n📝 **Admission** - KEAM, eligibility, process\n💰 **Fees** - Fee structure, scholarships\n🏠 **Hostel** - Boys/Girls hostel, facilities\n🍕 **Canteen** - Food, timing\n💼 **Placements** - Companies, packages\n👤 **Faculty** - Principal, Deans, HODs\n🎉 **Clubs** - IEDC, technical, cultural\n🚌 **Transport** - Bus routes, timing\n📍 **Location** - Campus, directions\n\n**Enthu ariyaan aanu ningalkku?** 👇"
-    };
+    // Default helpful response based on language
+    if (language === 'en-IN') {
+        return {
+            answer: "I'm sorry, I didn't quite understand that! 😅\n\nBut I'm here to help! You can ask me about:\n\n🎓 **Courses** - B.Tech, M.Tech, MCA\n📝 **Admission** - KEAM, eligibility, process\n💰 **Fees** - Fee structure, scholarships\n🏠 **Hostel** - Boys/Girls hostel, facilities\n🍕 **Canteen** - Food, timing\n💼 **Placements** - Companies, packages\n👤 **Faculty** - Principal, Deans, HODs\n🎉 **Clubs** - IEDC, technical, cultural\n🚌 **Transport** - Bus routes, timing\n📍 **Location** - Campus, directions\n\n**What would you like to know?** 👇"
+        };
+    } else if (language === 'ml-IN') {
+        return {
+            answer: "ക്ഷമിക്കണം, അത് എനിക്ക് മനസ്സിലായില്ല! 😅\n\nപക്ഷേ ഞാൻ സഹായിക്കാം! ഈ വിഷയങ്ങളിൽ ചോദിക്കൂ:\n\n🎓 **കോഴ്സുകൾ** - B.Tech, M.Tech, MCA\n📝 **അഡ്മിഷൻ** - KEAM, eligibility\n💰 **ഫീസ്** - Fee structure, scholarships\n🏠 **ഹോസ്റ്റൽ** - Boys/Girls hostel\n💼 **പ്ലേസ്മെന്റ്** - Companies, packages\n👤 **ഫാക്കൽറ്റി** - Principal, Deans, HODs\n\n**എന്താണ് അറിയേണ്ടത്?** 👇"
+        };
+    } else {
+        return {
+            answer: "Ayyo, athu njan manasilaayilla! 😅\n\nPakshe njan ivide und sahaayikkan! Ee topics-il oru doubt enkilum chodhikku:\n\n🎓 **Courses** - B.Tech, M.Tech, MCA\n📝 **Admission** - KEAM, eligibility, process\n💰 **Fees** - Fee structure, scholarships\n🏠 **Hostel** - Boys/Girls hostel, facilities\n🍕 **Canteen** - Food, timing\n💼 **Placements** - Companies, packages\n👤 **Faculty** - Principal, Deans, HODs\n🎉 **Clubs** - IEDC, technical, cultural\n🚌 **Transport** - Bus routes, timing\n📍 **Location** - Campus, directions\n\n**Enthu ariyaan aanu ningalkku?** 👇"
+        };
+    }
 }
+
