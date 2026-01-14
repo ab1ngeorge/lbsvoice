@@ -49,7 +49,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Intake": "480 UG seats, 18 PG seats",
             "Duration": "B.Tech 4 years, MCA 3 years",
             "Manglish": "CSE, ECE, EEE, Mechanical, Civil, IT - 6 B.Tech courses und. M.Tech, MCA-yum und. Total 480 seats!"
-        }
+        },
+        english: "We offer B.Tech programs in **CSE, ECE, EEE, Mechanical, Civil, and IT**. We also have **M.Tech in CSE** and **MCA** programs. The total intake is **480 seats** for UG and **18 seats** for PG."
     },
     {
         id: 25,
@@ -61,7 +62,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Email": "principal@lbscek.ac.in",
             "Qualifications": "Ph.D. from NIT Surathkal",
             "Manglish": "Principal Dr. Mohammad Shekoor T aanu. Mechanical Engineering, PhD NIT Surathkal. Phone 04994-250290."
-        }
+        },
+        english: "Our Principal is **Dr. Mohammad Shekoor T** from the Mechanical Engineering Department. He holds a Ph.D. from NIT Surathkal. You can contact his office at **04994-250290** or via email at **principal@lbscek.ac.in**."
     },
     {
         id: 26,
@@ -70,7 +72,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Academic Dean": "Dr. Praveen Kumar K (CSE Prof, 9447375156)",
             "Student Affairs Dean": "Dr. Vinodu George (CSE Prof, 9447386534)",
             "Manglish": "Academic Dean Dr. Praveen Kumar K (9447375156). Student Affairs Dean Dr. Vinodu George (9447386534). Randum CSE professors aanu!"
-        }
+        },
+        english: "We have two Deans to assist you. **Dr. Praveen Kumar K** is the Academic Dean (9447375156), and **Dr. Vinodu George** is the Dean of Student Affairs (9447386534). Both are professors from the CSE Department."
     },
     {
         id: 27,
@@ -84,7 +87,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Civil HOD": "Dr. Anjali M S",
             "Applied Science HOD": "Prof. Vineesh Kumar K V",
             "Manglish": "CSE HOD Dr. Manoj Kumar G (8547458075). ECE Dr. Mary Reena. EEE Prof. Jayakumar. Mechanical Dr. Manoj Kumar CV. Civil Dr. Anjali."
-        }
+        },
+        english: "Here are the Heads of Departments:\n• **CSE**: Dr. Manoj Kumar G (8547458075)\n• **IT**: Dr. Anver S R\n• **ECE**: Dr. Mary Reena K E\n• **EEE**: Prof. Jayakumar M\n• **ME**: Dr. Manoj Kumar C V\n• **Civil**: Dr. Anjali M S\n• **Applied Science**: Prof. Vineesh Kumar K V"
     },
     {
         id: 83,
@@ -98,7 +102,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "M.Tech Total": "₹44,880",
             "Academic Year": "2025-26",
             "Manglish": "B.Tech Merit seat nu ₹56,870. SC/ST/OEC kku ₹1,000 mathram! M.Tech ₹44,880. Government college aayond affordable!"
-        }
+        },
+        english: "For the 2025-26 Academic Year, the B.Tech fee for **Merit seats is ₹56,870/year**. For **SC/ST/OEC students, it's just ₹1,000**. Management seats are ₹88,370/year. M.Tech fees are ₹44,880."
     },
     {
         id: 84,
@@ -111,7 +116,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Sports Fund": "₹250",
             "Total Miscellaneous": "₹9,800",
             "Manglish": "Miscellaneous fee total ₹9,800. PTA ₹5,000, Union ₹1,200, Placement ₹500 okke included."
-        }
+        },
+        english: " The total miscellaneous fee is **₹9,800**. This includes PTA fee (₹5,000), Union fee (₹1,200), Placement fee (₹500), and other association funds."
     },
     {
         id: 85,
@@ -120,7 +126,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "General Category": "₹9,250 per year",
             "SC/ST/OEC": "₹2,250 per year",
             "Manglish": "Hostel fee general kku ₹9,250, SC/ST/OEC kku ₹2,250 mathram!"
-        }
+        },
+        english: "The hostel fee is **₹9,250 per year** for general category students. For **SC/ST/OEC students, it is subsidized to ₹2,250 per year**."
     },
     {
         id: 81,
@@ -134,7 +141,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Bus 6": "Nileshwaram Route",
             "Total": "6 college buses",
             "Manglish": "College nu 6 bus und: Melparamb, Kanhangad, Kasaragod, Periya, Pallikara, Nileshwaram routes il operate cheyyunnu."
-        }
+        },
+        english: "The college operates **6 buses** covering major routes: **Melparamb, Kanhangad, Kasaragod, Periya, Pallikara, and Nileshwaram**."
     },
     {
         id: 82,
@@ -146,7 +154,8 @@ export const COLLEGE_FAQ_DATA: FAQEntry[] = [
             "Cherkala": "9:05 AM, ₹3,420/year",
             "Nalam Mile": "9:00 AM, ₹4,530/year",
             "Manglish": "Kasaragod bus 8:50 AM, fee ₹8,400. Pallikkara 8:10 AM, ₹11,910. Cherkala-nu ₹3,420 mathram!"
-        }
+        },
+        english: "Bus fees vary by route. For example, the **Kasaragod route costs ₹8,400/year** (8:50 AM), while **Pallikkara is ₹11,910/year** (8:10 AM). Short distance routes like **Cherkala are ₹3,420/year**."
     },
     {
         id: 7,
