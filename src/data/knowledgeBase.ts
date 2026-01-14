@@ -530,24 +530,43 @@ export function findBestAnswer(
         !lowerQuery.includes('boys') && !lowerQuery.includes('girls') &&
         !lowerQuery.includes('men') && !lowerQuery.includes('women') &&
         !lowerQuery.includes('shahanas') && !lowerQuery.includes('fee')) {
-        return {
-            answer: "Hostel-ne kurichu ariyaan aagrahikunnu alle? 🏠\n\nNameduthe college-il Boys Hostel-um Girls Hostel (Shahanas)-um und.\n\n**Ethu hostel-ne kurichu aanu info veendathu?**\n• Boys Hostel details venamenkil 'boys hostel' ennu chodhikku\n• Girls Hostel details venamenkil 'girls hostel' ennu chodhikku\n• Hostel fee ariyaan venamenkil 'hostel fee' ennu chodhikku\n\nNjan help cheyyaam! 😊",
-            isCounterQuestion: true
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "I'd be happy to help with hostel information! 🏠\n\nOur college has both Boys Hostel and Girls Hostel (Shahanas).\n\n**Which hostel would you like to know about?**\n• Say 'boys hostel' for Boys Hostel details\n• Say 'girls hostel' for Girls Hostel details\n• Say 'hostel fee' for fee information\n\nI'm here to help! 😊",
+                isCounterQuestion: true
+            };
+        } else {
+            return {
+                answer: "Hostel-ne kurichu ariyaan aagrahikunnu alle? 🏠\n\nNameduthe college-il Boys Hostel-um Girls Hostel (Shahanas)-um und.\n\n**Ethu hostel-ne kurichu aanu info veendathu?**\n• Boys Hostel details venamenkil 'boys hostel' ennu chodhikku\n• Girls Hostel details venamenkil 'girls hostel' ennu chodhikku\n• Hostel fee ariyaan venamenkil 'hostel fee' ennu chodhikku\n\nNjan help cheyyaam! 😊",
+                isCounterQuestion: true
+            };
+        }
     }
 
     // Boys Hostel specific
     if ((lowerQuery.includes('boys') || lowerQuery.includes('men')) && expandedTerms.includes('hostel')) {
-        return {
-            answer: "Boys Hostel details parayaam! 🏠👦\n\n• Capacity: 300 students\n• Rooms: Single, double, triple sharing\n• Facilities: WiFi, gym, TV room, reading room\n• Mess: Veg & Non-veg, North & South Indian food\n• Security: 24/7, CCTV, warden supervision\n• Fee: ₹9,250/year (General), ₹2,250 (SC/ST/OEC)\n\nHostel life super aanu, homely feel! 💙\n\nVere enthenkillum ariyano - mess timing, rules, facilities? Chodhikku!"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "Here are the Boys Hostel details! 🏠👦\n\n• **Capacity:** 300 students\n• **Rooms:** Single, double, triple sharing\n• **Facilities:** WiFi, gym, TV room, reading room\n• **Mess:** Veg & Non-veg, North & South Indian food\n• **Security:** 24/7, CCTV, warden supervision\n• **Fee:** ₹9,250/year (General), ₹2,250 (SC/ST/OEC)\n\nThe hostel life is great with a homely feel! 💙\n\nWould you like to know about mess timing, rules, or facilities?"
+            };
+        } else {
+            return {
+                answer: "Boys Hostel details parayaam! 🏠👦\n\n• Capacity: 300 students\n• Rooms: Single, double, triple sharing\n• Facilities: WiFi, gym, TV room, reading room\n• Mess: Veg & Non-veg, North & South Indian food\n• Security: 24/7, CCTV, warden supervision\n• Fee: ₹9,250/year (General), ₹2,250 (SC/ST/OEC)\n\nHostel life super aanu, homely feel! 💙\n\nVere enthenkillum ariyano - mess timing, rules, facilities? Chodhikku!"
+            };
+        }
     }
 
     // Girls Hostel specific
     if ((lowerQuery.includes('girls') || lowerQuery.includes('women') || lowerQuery.includes('shahanas')) && expandedTerms.includes('hostel')) {
-        return {
-            answer: "Girls Hostel (Shahanas) details parayaam! 🏠👩\n\n• Capacity: 200 students\n• Name: Shahanas Hostel\n• Location: Near CSE Department\n• Rooms: Single, double, triple sharing\n• Facilities: WiFi, gym, TV room, reading room, laundry\n• Mess: Veg & Non-veg options\n• Security: 24/7, female warden, CCTV, very safe!\n• Fee: ₹9,250/year (General), ₹2,250 (SC/ST/OEC)\n\nVery safe and comfortable aanu! Parents worry vendathilla! 💖\n\nMess menu, visiting hours, rules - enthenkillum venamenkil chodhikku!"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "Here are the Girls Hostel (Shahanas) details! 🏠👩\n\n• **Capacity:** 200 students\n• **Name:** Shahanas Hostel\n• **Location:** Near CSE Department\n• **Rooms:** Single, double, triple sharing\n• **Facilities:** WiFi, gym, TV room, reading room, laundry\n• **Mess:** Veg & Non-veg options\n• **Security:** 24/7, female warden, CCTV, very safe!\n• **Fee:** ₹9,250/year (General), ₹2,250 (SC/ST/OEC)\n\nThe hostel is very safe and comfortable! Parents don't need to worry! 💖\n\nWould you like to know about mess menu, visiting hours, or rules?"
+            };
+        } else {
+            return {
+                answer: "Girls Hostel (Shahanas) details parayaam! 🏠👩\n\n• Capacity: 200 students\n• Name: Shahanas Hostel\n• Location: Near CSE Department\n• Rooms: Single, double, triple sharing\n• Facilities: WiFi, gym, TV room, reading room, laundry\n• Mess: Veg & Non-veg options\n• Security: 24/7, female warden, CCTV, very safe!\n• Fee: ₹9,250/year (General), ₹2,250 (SC/ST/OEC)\n\nVery safe and comfortable aanu! Parents worry vendathilla! 💖\n\nMess menu, visiting hours, rules - enthenkillum venamenkil chodhikku!"
+            };
+        }
     }
 
     // COURSES - Ask which course they're interested in
@@ -555,9 +574,15 @@ export function findBestAnswer(
         expandedTerms.includes('mechanical') || expandedTerms.includes('civil')) === false &&
         (lowerQuery.includes('course') || lowerQuery.includes('branch') || lowerQuery.includes('padikkan')) &&
         !lowerQuery.includes('fee') && !lowerQuery.includes('admission')) {
-        return {
-            answer: "Courses-ne kurichu ariyaan aagrahikunnu! 🎓\n\nNameduthe college-il ee B.Tech courses und:\n\n• **CSE** - Computer Science 💻\n• **ECE** - Electronics & Communication\n• **EEE** - Electrical & Electronics\n• **ME** - Mechanical Engineering\n• **CE** - Civil Engineering\n• **IT** - Information Technology\n\n**Ethu course-ne kurichu koodi ariyaan aanu?** Specific aayittu chodhikkuka - syllabus, faculty, placements, labs okke parayaam!\n\nFor example: 'CSE-il placement engane?' or 'Mechanical labs enthokkeyanu?'"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "Great question about courses! 🎓\n\nOur college offers these B.Tech programs:\n\n• **CSE** - Computer Science 💻\n• **ECE** - Electronics & Communication\n• **EEE** - Electrical & Electronics\n• **ME** - Mechanical Engineering\n• **CE** - Civil Engineering\n• **IT** - Information Technology\n\n**Which course would you like to know more about?** I can share details about syllabus, faculty, placements, and labs!\n\nFor example: 'What are CSE placements like?' or 'Tell me about Mechanical labs'"
+            };
+        } else {
+            return {
+                answer: "Courses-ne kurichu ariyaan aagrahikunnu! 🎓\n\nNameduthe college-il ee B.Tech courses und:\n\n• **CSE** - Computer Science 💻\n• **ECE** - Electronics & Communication\n• **EEE** - Electrical & Electronics\n• **ME** - Mechanical Engineering\n• **CE** - Civil Engineering\n• **IT** - Information Technology\n\n**Ethu course-ne kurichu koodi ariyaan aanu?** Specific aayittu chodhikkuka - syllabus, faculty, placements, labs okke parayaam!\n\nFor example: 'CSE-il placement engane?' or 'Mechanical labs enthokkeyanu?'"
+            };
+        }
     }
 
     // FEE - Ask clarification (which category/course)
@@ -582,9 +607,15 @@ export function findBestAnswer(
     if ((expandedTerms.includes('bus') || lowerQuery.includes('bus') || lowerQuery.includes('transport')) &&
         !lowerQuery.includes('kasaragod') && !lowerQuery.includes('kanhangad') &&
         !lowerQuery.includes('nileshwar') && !lowerQuery.includes('fee') && !lowerQuery.includes('timing')) {
-        return {
-            answer: "Bus facility-ne kurichu ariyaan aagrahikunnu! 🚌\n\n**6 Bus Routes undu:**\n1. Melparamb Route\n2. Kanhangad Route\n3. Kasaragod Route\n4. Periya Route\n5. Pallikara Route\n6. Nileshwaram Route\n\n**Enthu ariyaan aanu veendathu?**\n• Specific route timings? (eg: 'Kasaragod bus timing')\n• Bus fee? (eg: 'Kasaragod bus fee ethra')\n• Pickup points?\n\nNinte area evide aanu? Athinu anusarichu exact timing-um fee-um parayaam! 😊"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "I can help you with bus information! 🚌\n\n**We have 6 Bus Routes:**\n1. Melparamb Route\n2. Kanhangad Route\n3. Kasaragod Route\n4. Periya Route\n5. Pallikara Route\n6. Nileshwaram Route\n\n**What would you like to know?**\n• Specific route timings? (e.g., 'Kasaragod bus timing')\n• Bus fee? (e.g., 'Kasaragod bus fee')\n• Pickup points?\n\nLet me know your area and I can provide exact timing and fee! 😊"
+            };
+        } else {
+            return {
+                answer: "Bus facility-ne kurichu ariyaan aagrahikunnu! 🚌\n\n**6 Bus Routes undu:**\n1. Melparamb Route\n2. Kanhangad Route\n3. Kasaragod Route\n4. Periya Route\n5. Pallikara Route\n6. Nileshwaram Route\n\n**Enthu ariyaan aanu veendathu?**\n• Specific route timings? (eg: 'Kasaragod bus timing')\n• Bus fee? (eg: 'Kasaragod bus fee ethra')\n• Pickup points?\n\nNinte area evide aanu? Athinu anusarichu exact timing-um fee-um parayaam! 😊"
+            };
+        }
     }
 
     // CLUBS - Ask which type of club
@@ -592,10 +623,17 @@ export function findBestAnswer(
         !lowerQuery.includes('mulearn') && !lowerQuery.includes('tinkerhub') && !lowerQuery.includes('foss') &&
         !lowerQuery.includes('iedc') && !lowerQuery.includes('ieee') && !lowerQuery.includes('technical') &&
         !lowerQuery.includes('cultural')) {
-        return {
-            answer: "Student clubs-ne kurichu ariyaan aagrahikunnu! 🎉\n\n**20+ active clubs undu:**\n\n**🔧 IEDC/Tech Clubs:**\nMULEARN, TINKERHUB, FOSS, Cyber Community, Coders Club, Galaxia, GDG, AWS Cloud Club\n\n**📚 Professional Clubs:**\nIEEE, CSI, ISTE, SAE\n\n**🎨 Cultural Clubs:**\nMusic, Dance, Drama, Fine Arts\n\n**Ethu type club-ne kurichu koodi ariyaan aanu?**\n• IEDC clubs? (innovation, coding, tech)\n• Technical clubs? (IEEE, CSI)\n• Cultural clubs? (music, dance)\n\nOr specific club name chodhikku - MULEARN, TINKERHUB, etc.!"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "Great question about student clubs! 🎉\n\n**We have 20+ active clubs:**\n\n**🔧 IEDC/Tech Clubs:**\nMULEARN, TINKERHUB, FOSS, Cyber Community, Coders Club, Galaxia, GDG, AWS Cloud Club\n\n**📚 Professional Clubs:**\nIEEE, CSI, ISTE, SAE\n\n**🎨 Cultural Clubs:**\nMusic, Dance, Drama, Fine Arts\n\n**Which type of club interests you?**\n• IEDC clubs? (innovation, coding, tech)\n• Technical clubs? (IEEE, CSI)\n• Cultural clubs? (music, dance)\n\nOr ask about a specific club - MULEARN, TINKERHUB, etc.!"
+            };
+        } else {
+            return {
+                answer: "Student clubs-ne kurichu ariyaan aagrahikunnu! 🎉\n\n**20+ active clubs undu:**\n\n**🔧 IEDC/Tech Clubs:**\nMULEARN, TINKERHUB, FOSS, Cyber Community, Coders Club, Galaxia, GDG, AWS Cloud Club\n\n**📚 Professional Clubs:**\nIEEE, CSI, ISTE, SAE\n\n**🎨 Cultural Clubs:**\nMusic, Dance, Drama, Fine Arts\n\n**Ethu type club-ne kurichu koodi ariyaan aanu?**\n• IEDC clubs? (innovation, coding, tech)\n• Technical clubs? (IEEE, CSI)\n• Cultural clubs? (music, dance)\n\nOr specific club name chodhikku - MULEARN, TINKERHUB, etc.!"
+            };
+        }
     }
+
 
     // ============ DIRECT ANSWERS WITH HELPFUL FOLLOW-UPS ============
 
@@ -621,38 +659,66 @@ export function findBestAnswer(
     // ECE HOD
     if ((lowerQuery.includes('ece') || lowerQuery.includes('electronics')) &&
         (expandedTerms.includes('hod') || lowerQuery.includes('hod'))) {
-        return { answer: "ECE HOD **Dr. Mary Reena K E** aanu! 📡\n\nProfessor, very experienced! Department issues, academic guidance-nu contact cheyyam.\n\nECE labs, equipment, faculty - enthenkillum chodhikku!" };
+        if (language === 'en-IN') {
+            return { answer: "The ECE HOD is **Dr. Mary Reena K E**! 📡\n\nShe is a Professor with extensive experience. You can contact her for department issues and academic guidance.\n\nWould you like to know about ECE labs, equipment, or faculty?" };
+        } else {
+            return { answer: "ECE HOD **Dr. Mary Reena K E** aanu! 📡\n\nProfessor, very experienced! Department issues, academic guidance-nu contact cheyyam.\n\nECE labs, equipment, faculty - enthenkillum chodhikku!" };
+        }
     }
 
     // EEE HOD
     if ((lowerQuery.includes('eee') || lowerQuery.includes('electrical')) &&
         (expandedTerms.includes('hod') || lowerQuery.includes('hod'))) {
-        return { answer: "EEE HOD **Prof. Jayakumar M** aanu! ⚡\n\nAssociate Professor. Department-il veendathum chodhikkaam.\n\nEEE syllabus, labs ariyano? Chodhikku!" };
+        if (language === 'en-IN') {
+            return { answer: "The EEE HOD is **Prof. Jayakumar M**! ⚡\n\nHe is an Associate Professor. Feel free to contact him for any department-related queries.\n\nWould you like to know about EEE syllabus or labs?" };
+        } else {
+            return { answer: "EEE HOD **Prof. Jayakumar M** aanu! ⚡\n\nAssociate Professor. Department-il veendathum chodhikkaam.\n\nEEE syllabus, labs ariyano? Chodhikku!" };
+        }
     }
 
     // Mechanical HOD
     if ((lowerQuery.includes('mechanical') || lowerQuery.includes('mech')) &&
         (expandedTerms.includes('hod') || lowerQuery.includes('hod'))) {
-        return { answer: "Mechanical HOD **Dr. Manoj Kumar C V** aanu! ⚙️\n\nAssociate Professor. Workshop, labs super aanu!\n\nME placement, facilities ariyano? Help cheyyaam!" };
+        if (language === 'en-IN') {
+            return { answer: "The Mechanical HOD is **Dr. Manoj Kumar C V**! ⚙️\n\nHe is an Associate Professor. The workshop and labs are excellent!\n\nWould you like to know about ME placements or facilities?" };
+        } else {
+            return { answer: "Mechanical HOD **Dr. Manoj Kumar C V** aanu! ⚙️\n\nAssociate Professor. Workshop, labs super aanu!\n\nME placement, facilities ariyano? Help cheyyaam!" };
+        }
     }
 
     // Civil HOD
     if (lowerQuery.includes('civil') && (expandedTerms.includes('hod') || lowerQuery.includes('hod'))) {
-        return { answer: "Civil HOD **Dr. Anjali M S** aanu! 🏗️\n\nAssociate Professor. Civil dept infrastructure nalla aanu!\n\nCivil labs, projects ariyano?" };
+        if (language === 'en-IN') {
+            return { answer: "The Civil HOD is **Dr. Anjali M S**! 🏗️\n\nShe is an Associate Professor. The Civil department has excellent infrastructure!\n\nWould you like to know about Civil labs or projects?" };
+        } else {
+            return { answer: "Civil HOD **Dr. Anjali M S** aanu! 🏗️\n\nAssociate Professor. Civil dept infrastructure nalla aanu!\n\nCivil labs, projects ariyano?" };
+        }
     }
 
     // General HOD query - list all with help offer
     if (expandedTerms.includes('hod') || lowerQuery.includes('hod') || originalQuery.includes('മേധാവി')) {
-        return {
-            answer: "Ella Department HODs parayaam! 👨‍🏫\n\n• **CSE:** Dr. Manoj Kumar G (8547458075)\n• **IT:** Dr. Anver S R\n• **ECE:** Dr. Mary Reena K E\n• **EEE:** Prof. Jayakumar M\n• **ME:** Dr. Manoj Kumar C V\n• **Civil:** Dr. Anjali M S\n• **Applied Science:** Prof. Vineesh Kumar K V\n\n**Specific department-ne kurichu koodi ariyano?**\nEg: 'CSE HOD contact', 'ECE faculty list'\n\nNjan help cheyyaam! 😊"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "Here are all the Department HODs! 👨‍🏫\n\n• **CSE:** Dr. Manoj Kumar G (8547458075)\n• **IT:** Dr. Anver S R\n• **ECE:** Dr. Mary Reena K E\n• **EEE:** Prof. Jayakumar M\n• **ME:** Dr. Manoj Kumar C V\n• **Civil:** Dr. Anjali M S\n• **Applied Science:** Prof. Vineesh Kumar K V\n\n**Would you like to know more about a specific department?**\nFor example: 'CSE HOD contact', 'ECE faculty list'\n\nI'm happy to help! 😊"
+            };
+        } else {
+            return {
+                answer: "Ella Department HODs parayaam! 👨‍🏫\n\n• **CSE:** Dr. Manoj Kumar G (8547458075)\n• **IT:** Dr. Anver S R\n• **ECE:** Dr. Mary Reena K E\n• **EEE:** Prof. Jayakumar M\n• **ME:** Dr. Manoj Kumar C V\n• **Civil:** Dr. Anjali M S\n• **Applied Science:** Prof. Vineesh Kumar K V\n\n**Specific department-ne kurichu koodi ariyano?**\nEg: 'CSE HOD contact', 'ECE faculty list'\n\nNjan help cheyyaam! 😊"
+            };
+        }
     }
 
     // Dean query with helpful context
     if (expandedTerms.includes('dean') || lowerQuery.includes('dean') || originalQuery.includes('ഡീൻ')) {
-        return {
-            answer: "Two Deans undu! 🎓\n\n**Academic Dean (UG):**\n👤 Dr. Praveen Kumar K\n📞 9447375156\n📧 praveenkodoth@lbscek.ac.in\n(CSE Professor)\n\n**Student Affairs Dean (UG):**\n👤 Dr. Vinodu George\n📞 9447386534\n📧 vinodu@lbscek.ac.in\n(CSE Professor)\n\nAcademic issues-nu Academic Dean, personal/student issues-nu Student Affairs Dean approach cheyyam!\n\nEnthenkillum help veno? 😊"
-        };
+        if (language === 'en-IN') {
+            return {
+                answer: "We have two Deans! 🎓\n\n**Academic Dean (UG):**\n👤 Dr. Praveen Kumar K\n📞 9447375156\n📧 praveenkodoth@lbscek.ac.in\n(CSE Professor)\n\n**Student Affairs Dean (UG):**\n👤 Dr. Vinodu George\n📞 9447386534\n📧 vinodu@lbscek.ac.in\n(CSE Professor)\n\nFor academic issues, contact the Academic Dean. For personal/student issues, contact the Student Affairs Dean.\n\nAnything else I can help with? 😊"
+            };
+        } else {
+            return {
+                answer: "Two Deans undu! 🎓\n\n**Academic Dean (UG):**\n👤 Dr. Praveen Kumar K\n📞 9447375156\n📧 praveenkodoth@lbscek.ac.in\n(CSE Professor)\n\n**Student Affairs Dean (UG):**\n👤 Dr. Vinodu George\n📞 9447386534\n📧 vinodu@lbscek.ac.in\n(CSE Professor)\n\nAcademic issues-nu Academic Dean, personal/student issues-nu Student Affairs Dean approach cheyyam!\n\nEnthenkillum help veno? 😊"
+            };
+        }
     }
 
     // Score-based FAQ matching with helpful follow-ups
